@@ -94,4 +94,13 @@ foreach ($expected_new_legacy_blocks as $slug) {
     );
 }
 
+$advgb_test_options = [
+    'advgb_settings' => [],
+    'advgb_legacy_blocks' => $new_install_state + ['map' => 1],
+];
+
+AdvancedGutenbergMain::upgradeLegacySettings();
+
+assert(AdvancedGutenbergMain::getLegacyBlocksState() === array_fill_keys(array_keys($new_install_state), false));
+
 echo "Legacy block defaults tests passed.\n";
