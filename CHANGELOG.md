@@ -1,5 +1,9 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+[Unreleased]
+
+- Removed: Map block and Google Maps settings.
+
 [3.7.8] - 13 November, 2026
 
 - Fixed: Editor crash "Cannot read properties of undefined (reading 'attributes')" when opening posts with PublishPress Blocks blocks, #1960
