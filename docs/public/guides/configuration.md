@@ -12,7 +12,6 @@ Table of Contents
 - [General](#h-general)
 - [Block Features](#1-toc-title)
 - [Images](#h-images)
-- [Maps](#h-maps)
 - [Email & Forms](#h-email-forms)
 - [reCAPTCHA](#h-recaptcha)
 - [Data Export](#h-data-export)
@@ -45,14 +44,6 @@ This guide is an overview to the “Settings” screen inside the [PublishPress 
 - **Default thumbnail.** Set the default post thumbnail to use in [Content Display blocks](https://publishpress.com/knowledge-base/recent-posts-block/) for posts without featured image.
 
 ![Images tab in block settings](https://docs-media.publishpress.com/publishpress-blocks/images-tab-settings-0e57a0ea5d.webp)
-
-## Maps [#](#h-maps)
-
-Go to Blocks admin menu, then click “Maps” tab.
-
-- **Google API key.** A Google API key is required to use the [Map block](https://publishpress.com/knowledge-base/map-block/) without any warning.
-
-![Google Maps setting](https://docs-media.publishpress.com/publishpress-blocks/google-maps-setting-871545a4e9.webp)
 
 ## Email & Forms [#](#h-email-forms)
 

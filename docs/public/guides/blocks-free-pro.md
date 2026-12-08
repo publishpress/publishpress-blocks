@@ -26,7 +26,6 @@ There is a Free version and a Pro version of [PublishPress Blocks](https://publi
 | PublishPress Images Slider Block |  |  |
 | PublishPress Info Box Block |  |  |
 | PublishPress Login & Register Block |  |  |
-| PublishPress Map Block |  |  |
 | PublishPress Newsletter Block |  |  |
 | PublishPress Search Bar Block |  |  |
 | PublishPress Social Links Block |  |  |

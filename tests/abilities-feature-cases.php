@@ -37,8 +37,8 @@ $check(is_wp_error($call('update-feature-settings', ['feature' => 'editor-featur
 $success($call('update-feature-settings', ['feature' => 'extra-blocks', 'settings' => ['advgb/fixture' => false]]), 'Change Extra Blocks global state');
 $success($call('update-feature-settings', ['feature' => 'controls-blocks', 'settings' => ['core/paragraph' => false]]), 'Change per-block visibility availability');
 $check(in_array('core/paragraph', get_option('advgb_block_controls')['inactive_blocks'], true), 'Native per-block controls format retained');
-$success($call('update-feature-settings', ['feature' => 'legacy-blocks', 'settings' => ['map' => true]]), 'Enable a supported legacy block');
-$check(AdvancedGutenbergMain::getLegacyBlocksState()['map'], 'Native legacy state reads updated setting');
+$success($call('update-feature-settings', ['feature' => 'legacy-blocks', 'settings' => ['contact-form' => true]]), 'Enable a supported legacy block');
+$check(AdvancedGutenbergMain::getLegacyBlocksState()['contact-form'], 'Native legacy state reads updated setting');
 $check(is_wp_error($call('update-feature-settings', ['feature' => 'legacy-blocks', 'settings' => ['missing' => true]])), 'Unknown legacy fields rejected');
 $success($call('update-feature-settings', ['feature' => 'recaptcha', 'settings' => ['recaptcha_theme' => 'dark']]), 'Update non-secret reCAPTCHA preference');
 $check(is_wp_error($call('update-feature-settings', ['feature' => 'recaptcha', 'settings' => ['recaptcha_enable' => true]])), 'Cannot enable reCAPTCHA without configured keys');

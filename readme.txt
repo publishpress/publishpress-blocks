@@ -46,7 +46,6 @@ PublishPress Blocks has everything you need to build professional websites with 
 - **[Contact Form block](https://publishpress.com/knowledge-base/contact-form-block/)**: The Contact Form Block allows you to create a form and take messages from customers. You can customize every aspect of the form including the fields, text, colors, styling and spam protection. You can also view and export all entries from your forms.
 - **[Content Display block](https://publishpress.com/knowledge-base/recent-posts-block/)**: PublishPress Blocks has a block to display your latest posts. Several views are available including Grid, List, Slider, Frontpage, Newspaper and Masonry. Some views have its own layouts and settings
 - **[Count Up block](https://publishpress.com/knowledge-base/count-up-block/)**: The PublishPress Count Up block is perfect for showcasing a number in Gutenberg. You can use it to show how many clients you have, how much money you have raised, how many cups of coffee you've served, or anything else.
-- **[Google Maps block](https://publishpress.com/knowledge-base/map-block/)**: The PublishPress Map block allows you to display a Google Map in the Gutenberg editor. You can create maps with custom icons, tooltips, description, zoom levels and much more.
 - **[Icon block](https://publishpress.com/knowledge-base/advanced-icon-block/)**: The PublishPress Icon block allows you to add icons to WordPress content. This block uses Google's Material Design icons. You can customize the style, size, color, link, margin, padding, background, border and more.
 - **[Image block](https://publishpress.com/knowledge-base/advanced-image-block/)**: The PublishPress Image block is based on the default Image block in Gutenberg. This improved version of the block has tons of extra features including focal points, overlays, custom text and more.
 - **[Images Slider block](https://publishpress.com/knowledge-base/images-slider-block/)**: If you want to show multiple images in a slider / slideshow, then the PublishPress Images Slider Block is a great option. This Gutenberg block has advanced features including overlays, auto height, text, color and alignment options.
@@ -286,12 +285,11 @@ Yes, we use the phrase "publishpress-advg-install" to share install links. You w
 8. Email and Contact Form Blocks: You can create Contact form and also Newsletter sign-up blocks.
 9. Gutenberg Accordion Block: You can display content in an accordion layout. The content of each accordion can be visually edited.
 10. Gutenberg Info Box and Icon Blocks: The Info Box blocks allows you to show information with an icon, title and text with custom styles.
-11. Google Maps: With the Map block you can display a Google Map with a custom icon, tooltip and description.
-12. Count up blocks: The Count Up block is perfect for showcasing numbers in Gutenberg. You can use it to show how many clients you have, how much money you have raised etc.
-13. Testimonial Blocks: The Testimonial Block allows you to add clients testimonials to Gutenberg.
-14. Login & Register Gutenberg Block: This block allows you to load a WordPress login or registration form inside Gutenberg.
-15. Gallery Enhancements: PublishPress Blocks has major improvements for the default WordPress galleries, including lightbox displays, image captions, and better image navigation.
-16. Block Styles: You create custom CSS styles for blocks and make them available to end users.
+11. Count up blocks: The Count Up block is perfect for showcasing numbers in Gutenberg. You can use it to show how many clients you have, how much money you have raised etc.
+12. Testimonial Blocks: The Testimonial Block allows you to add clients testimonials to Gutenberg.
+13. Login & Register Gutenberg Block: This block allows you to load a WordPress login or registration form inside Gutenberg.
+14. Gallery Enhancements: PublishPress Blocks has major improvements for the default WordPress galleries, including lightbox displays, image captions, and better image navigation.
+15. Block Styles: You create custom CSS styles for blocks and make them available to end users.
 
 == Changelog ==
 
