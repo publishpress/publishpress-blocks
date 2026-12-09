@@ -25601,6 +25601,22 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       attributes: blockAttrs,
       save: function save(_ref4) {
         var attributes = _ref4.attributes;
+        var headings = attributes.headings,
+          loadMinimized = attributes.loadMinimized,
+          anchorColor = attributes.anchorColor,
+          _attributes$align4 = attributes.align,
+          align = _attributes$align4 === void 0 ? 'none' : _attributes$align4,
+          postTitle = attributes.postTitle,
+          headerTitle = attributes.headerTitle;
+        if (headings.length < 1) {
+          return null;
+        }
+        var blockStyle;
+        if (loadMinimized) {
+          blockStyle = {
+            display: 'none'
+          };
+        }
         var summary = /*#__PURE__*/React.createElement("ul", {
           className: "advgb-toc align".concat(align),
           style: blockStyle
@@ -25618,6 +25634,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
             }
           }, heading.content));
         }));
+        if (loadMinimized) {
+          return /*#__PURE__*/React.createElement("div", {
+            className: "align".concat(align)
+          }, /*#__PURE__*/React.createElement("div", {
+            className: 'advgb-toc-header collapsed'
+          }, headerTitle || postTitle), summary);
+        }
+        return summary;
       }
     }]
   });
