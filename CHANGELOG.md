@@ -1,8 +1,16 @@
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-[Unreleased]
+[3.7.9] - 10 December, 2026
 
-- Removed: Map block and Google Maps settings.
+- Fixed: Prevent the Summary/TOC block editor from crashing when alignment settings are unavailable, #1974
+- Fixed: Restore HTML anchors for Accordion Item blocks in WordPress 7.x, #1972
+- Changed: Require PHP 8.2 to run the plugin, #1941
+- Fixed: Apply the matching Auto Insert rule for each post language with WPML and Polylang, #1968
+- Fixed: Match translated terms in Block Controls and include all languages in Block Usage counts, #1969
+- Update: Use the published 3.7.8 readme as the basis for release documentation, #1971
+- Removed: Map block and Google Maps settings, #1981
+- Added: Integration block feature counts with PublishPress Hub Usage, #1978
+- Update: Use the shared Hub license screen, #252
 
 [3.7.8] - 13 November, 2026
 
