@@ -3,7 +3,7 @@ Contributors: publishpress, stevejburge, htmgarcia, olatechpro
 Tags: conditional blocks, gutenberg blocks, block editor, block visibility, block permissions
 Requires at least: 5.5
 Tested up to: 7.2
-Stable tag: 3.7.8
+Stable tag: 3.7.9
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
