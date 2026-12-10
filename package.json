@@ -1,6 +1,6 @@
 {
   "name": "advanced-gutenberg",
-  "version": "3.7.8",
+  "version": "3.7.9",
   "private": true,
   "dependencies": {
     "po2json": "^0.4.5",
