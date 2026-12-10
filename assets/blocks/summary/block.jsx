@@ -580,6 +580,23 @@ import latinize from "latinize";
             {
                 attributes: blockAttrs,
                 save: ( { attributes } ) => {
+                    const {
+                        headings,
+                        loadMinimized,
+                        anchorColor,
+                        align = 'none',
+                        postTitle,
+                        headerTitle,
+                    } = attributes;
+
+                    if ( headings.length < 1 ) {
+                        return null;
+                    }
+
+                    let blockStyle;
+                    if ( loadMinimized ) {
+                        blockStyle = { display: 'none' };
+                    }
 
                     const summary = (
                         <ul className={`advgb-toc align${align}`} style={ blockStyle }>
@@ -599,6 +616,17 @@ import latinize from "latinize";
                             } ) }
                         </ul>
                     );
+
+                    if ( loadMinimized ) {
+                        return (
+                            <div className={`align${align}`}>
+                                <div className={'advgb-toc-header collapsed'}>{ headerTitle || postTitle }</div>
+                                {summary}
+                            </div>
+                        );
+                    }
+
+                    return summary;
                 },
             }
         ]
