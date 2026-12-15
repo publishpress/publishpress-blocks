@@ -259,6 +259,10 @@ if (!class_exists('\\PublishPress\\Blocks\\Controls')) {
         private static function checkPresetControls($block_content, $block, $preset_config, $key)
         {
             $selected_presets = $preset_config['selected'] ?? [];
+            if (empty($selected_presets)) {
+                return $block_content;
+            }
+
             $logic = $preset_config['logic'] ?? 'any';
 
             $preset_matches = 0;
