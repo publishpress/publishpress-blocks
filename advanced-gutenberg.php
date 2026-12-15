@@ -41,12 +41,11 @@
 
 defined('ABSPATH') || die;
 
-const MINIMUM_PHP_VERSION = '8.2';
-
 global $wp_version;
+$min_php_version = '8.2';
 $min_wp_version  = '5.5';
 // If the PHP or WP version is not compatible, terminate the plugin execution.
-if (version_compare(PHP_VERSION, MINIMUM_PHP_VERSION, '<')) {
+if (version_compare(PHP_VERSION, $min_php_version, '<')) {
     return;
 }
 
