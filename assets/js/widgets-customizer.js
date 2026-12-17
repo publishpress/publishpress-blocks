@@ -5,9 +5,15 @@ jQuery(document).ready(function ($) {
         // Images Slider
         var $images = $(".widget_block [advgb-media=images].advgb-images-slider-block > .advgb-images-slider:not(.slick-initialized)");
         $images.removeAttr('data-slick').removeData('slick');
-        $images.slick({
-            dots: true,
-            adaptiveHeight: true,
+        $images.each(function () {
+            var $slider = $(this);
+            var rtl = $slider.parent().attr('advgb-rtl') === 'true' || $slider.attr('dir') === 'rtl';
+            $slider.attr('dir', rtl ? 'rtl' : 'ltr');
+            $slider.slick({
+                dots: true,
+                adaptiveHeight: true,
+                rtl: rtl
+            });
         });
 
         var $imagesToOpen = $('.widget_block [advgb-media=image].advgb-image-block.advgb-lightbox');

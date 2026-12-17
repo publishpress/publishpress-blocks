@@ -128,6 +128,11 @@ if (! class_exists('AdvancedGutenbergMain')) {
             }
 
             $attributes = ' advgb-media="' . $type . '"';
+            // Legacy sliders stored direction in data-slick. Use the block's boolean instead.
+            if ($type === 'images' && ($block['attrs']['rtl'] ?? false) === true) {
+                $attributes .= ' advgb-rtl="true"';
+            }
+
             if ($type === 'video') {
                 $attrs = $block['attrs'] ?? [];
                 $options = [

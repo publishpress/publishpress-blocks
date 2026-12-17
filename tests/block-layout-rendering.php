@@ -43,6 +43,15 @@ namespace {
         check($main->prepareMediaBlock($html, block($name)) === $expected, 'Wrong root marker for ' . $name);
         check($main->prepareMediaBlock($html, block('core/html')) === $html, 'Marked unrelated content');
     }
+    $slider = block('advgb/images-slider');
+    $legacy = '<div><div class="advgb-images-slider" data-slick="{&quot;rtl&quot;:true}"></div></div>';
+    foreach ([true, false, 'true', 1, ['rtl' => true]] as $rtl) {
+        $slider['attrs']['rtl'] = $rtl;
+        $rendered = $main->prepareMediaBlock($legacy, $slider);
+        $marked = strpos($rendered, 'advgb-rtl="true"') !== false;
+        check($marked === ($rtl === true), 'Only a boolean RTL setting should mark the slider');
+    }
+
     $gallery = block('core/gallery');
     foreach (['figure', 'ul', 'div'] as $tag) {
         $html = '<' . $tag . ' class="wp-block-gallery"></' . $tag . '>';

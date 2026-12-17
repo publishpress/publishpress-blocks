@@ -51,9 +51,15 @@ jQuery(document).ready(function ( $ ) {
 
     var $sliders = $("div[advgb-media=images].advgb-images-slider-block > .advgb-images-slider:not(.slick-initialized)");
     $sliders.removeAttr('data-slick').removeData('slick');
-    $sliders.slick({
-        dots: true,
-        adaptiveHeight: true,
+    $sliders.each(function () {
+        var $slider = $(this);
+        var rtl = $slider.parent().attr('advgb-rtl') === 'true' || $slider.attr('dir') === 'rtl';
+        $slider.attr('dir', rtl ? 'rtl' : 'ltr');
+        $slider.slick({
+            dots: true,
+            adaptiveHeight: true,
+            rtl: rtl
+        });
     });
 
     hideInertOverlays($("div[advgb-media=images].advgb-images-slider-block"));
