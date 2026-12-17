@@ -102,9 +102,7 @@ test('Slider scripts discard markup and cached options before initialization', (
         const script = fs.readFileSync(path.join(__dirname, '../assets/blocks', file + '.js'), 'utf8');
         const cleanup = script.indexOf("removeAttr('data-slick').removeData('slick')");
         assert.ok(cleanup >= 0 && cleanup < script.indexOf('.slick('), file);
-        if (file.startsWith('images-slider') || file.startsWith('recent-posts')) {
-            assert.match(script, /\[advgb-media=(images|posts)\]/);
-        }
+        assert.match(script, /\[advgb-media=(images|posts|testimonial|products)\]/);
     }
 });
 
@@ -151,4 +149,63 @@ test('Video recognizes both legacy wrappers and saves without playback data attr
         assert.equal(element.props['data-video-preload'], 'none');
     }
     assert.deepEqual(Object.keys(current.props).sort(), ['children', 'className']);
+});
+
+test('Image lightboxes accept web images and skip invalid targets before binding', () => {
+    const window = {};
+    const document = { baseURI: 'https://example.org/posts/' };
+    const helper = fs.readFileSync(path.join(__dirname, '../assets/js/image-lightbox.js'), 'utf8');
+    require('node:vm').runInNewContext(helper, { window, document, URL, jQuery: element => element });
+    const lightbox = window.advgbImageLightbox;
+
+    function image(value) {
+        return {
+            find() {
+                return this;
+            },
+            first() {
+                return this;
+            },
+            attr() {
+                return value;
+            }
+        };
+    }
+
+    const targets = [
+        image('/media?id=12'),
+        image('http://cdn.example.org/a.webp'),
+        image('file:///private.jpg'),
+        image('data:,text'),
+        image('https://['),
+        image('#'),
+        image('')
+    ];
+    const collection = {
+        filter(callback) {
+            const valid = targets.filter(target => callback.call(target));
+            return { colorbox: () => assert.deepEqual(valid, targets.slice(0, 2)) };
+        }
+    };
+
+    for (const href of [lightbox.imageHref, lightbox.slideHref]) {
+        lightbox.bind(collection, { photo: true, href });
+        assert.equal(href.call(targets[0]), 'https://example.org/media?id=12');
+        assert.equal(href.call(targets[1]), 'http://cdn.example.org/a.webp');
+    }
+    assert.equal(lightbox.galleryHref.call(image('photo.JPG?v=3')), 'https://example.org/posts/photo.JPG?v=3');
+    assert.equal(lightbox.galleryHref.call(image('/article')), false);
+});
+
+test('All image bindings use photo mode, including both widget paths', () => {
+    for (const [file, count] of [
+        ['blocks/advimage/lightbox.js', 1],
+        ['blocks/images-slider/lightbox.js', 1],
+        ['js/gallery.colorbox.init.js', 1],
+        ['js/widgets-customizer.js', 2]
+    ]) {
+        const script = fs.readFileSync(path.join(__dirname, '../assets', file), 'utf8');
+        assert.equal(script.match(/photo: true/g)?.length, count, file);
+        assert.equal(script.match(/href: window\.advgbImageLightbox\./g)?.length, count, file);
+    }
 });

@@ -113,16 +113,20 @@ if (! class_exists('AdvancedGutenbergMain')) {
                 'advgb/image'         => 'image',
                 'advgb/images-slider' => 'images',
                 'advgb/video'         => 'video',
+                'advgb/testimonial'   => 'testimonial',
+                'advgb/woo-products'  => 'products',
+                'core/gallery'        => 'gallery',
             ];
             if (! is_string($content) || ! isset($markers[$block['blockName'] ?? ''])) {
                 return $content;
             }
 
-            if (! preg_match('/^\s*<div(?=[\s>])/i', $content, $root)) {
+            $type = $markers[$block['blockName']];
+            $pattern = $type === 'gallery' ? '/^\s*<(?:figure|ul|div)(?=[\s>])/i' : '/^\s*<div(?=[\s>])/i';
+            if (! preg_match($pattern, $content, $root)) {
                 return $content;
             }
 
-            $type = $markers[$block['blockName']];
             $attributes = ' advgb-media="' . $type . '"';
             if ($type === 'video') {
                 $attrs = $block['attrs'] ?? [];
@@ -2402,6 +2406,12 @@ if (! class_exists('AdvancedGutenbergMain')) {
                 'colorbox_js',
                 ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/jquery.colorbox.min.js',
                 array( 'jquery' ),
+                ADVANCED_GUTENBERG_VERSION
+            );
+            wp_register_script(
+                'advgb_image_lightbox',
+                ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/image-lightbox.js',
+                array( 'colorbox_js' ),
                 ADVANCED_GUTENBERG_VERSION
             );
             wp_register_script(
@@ -5920,7 +5930,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                     'advgb_widgets_customizer_js',
                     ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/widgets-customizer.js',
                     array(
-                        'colorbox_js',
+                        'advgb_image_lightbox',
                         'slick_js',
                         'advgb_masonry_js'
                     ),
@@ -6431,7 +6441,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                             wp_enqueue_script(
                                 'advgbImageLightbox_js',
                                 ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/blocks/advimage/lightbox.js',
-                                [ 'jquery' ],
+                                [ 'advgb_image_lightbox' ],
                                 ADVANCED_GUTENBERG_VERSION
                             );
                         } elseif ($blockAttrs['openOnClick'] == 'url') {
@@ -6637,7 +6647,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                         wp_enqueue_script(
                             'advgbImageSliderLightbox_js',
                             ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/blocks/images-slider/lightbox.js',
-                            [],
+                            [ 'advgb_image_lightbox' ],
                             ADVANCED_GUTENBERG_VERSION
                         );
                     }
@@ -6826,7 +6836,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                         wp_enqueue_script(
                             'gallery_lightbox_js',
                             ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/gallery.colorbox.init.js',
-                            [ 'jquery' ],
+                            [ 'advgb_image_lightbox' ],
                             ADVANCED_GUTENBERG_VERSION
                         );
                         wp_localize_script(
