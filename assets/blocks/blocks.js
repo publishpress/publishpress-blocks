@@ -11015,6 +11015,7 @@ function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf 
   \******************************************/
 () {
 
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
 function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
@@ -11740,6 +11741,99 @@ function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf 
       default: false
     }
   };
+  function saveVideo(_ref4) {
+    var attributes = _ref4.attributes;
+    var includeLegacyData = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
+    var videoURL = attributes.videoURL,
+      videoSourceType = attributes.videoSourceType,
+      videoTitle = attributes.videoTitle,
+      videoFullWidth = attributes.videoFullWidth,
+      videoWidth = attributes.videoWidth,
+      useCustomHeight = attributes.useCustomHeight,
+      videoHeight = attributes.videoHeight,
+      playButtonIcon = attributes.playButtonIcon,
+      playButtonSize = attributes.playButtonSize,
+      playButtonColor = attributes.playButtonColor,
+      overlayColor = attributes.overlayColor,
+      poster = attributes.poster,
+      openInLightbox = attributes.openInLightbox,
+      autoPlay = attributes.autoPlay,
+      loop = attributes.loop,
+      muted = attributes.muted,
+      playback = attributes.playback,
+      playsinline = attributes.playsinline,
+      preload = attributes.preload;
+    var blockClassName = ['advgb-video-block', !!videoFullWidth && 'full-width', !!openInLightbox && !!videoURL && 'advgb-video-lightbox'].filter(Boolean).join(' ');
+    var videoWrapperClass = ['advgb-video-wrapper', !!videoFullWidth && 'full-width', !openInLightbox && 'no-lightbox'].filter(Boolean).join(' ');
+    var legacyData = {};
+    if (includeLegacyData) {
+      var flags = [];
+      if (loop) flags.push('loop');
+      if (muted) flags.push('muted');
+      if (autoPlay) flags.push('autoplay');
+      if (playback) flags.push('controls');
+      if (playsinline) flags.push('playsinline');
+      legacyData['data-video'] = videoURL;
+      legacyData['data-source'] = videoSourceType;
+      legacyData['data-video-attr'] = flags.join(',');
+      legacyData['data-video-preload'] = preload;
+    }
+    return /*#__PURE__*/React.createElement("div", _extends({
+      className: blockClassName
+    }, legacyData), !openInLightbox && /*#__PURE__*/React.createElement("div", {
+      className: videoWrapperClass
+    }, (videoSourceType === 'youtube' || videoSourceType === 'vimeo') && /*#__PURE__*/React.createElement("iframe", {
+      src: videoURL,
+      width: videoWidth,
+      height: useCustomHeight ? videoHeight : undefined,
+      frameBorder: "0",
+      allowFullScreen: true
+    }) || videoSourceType === 'local' && /*#__PURE__*/React.createElement("video", {
+      className: videoFullWidth && 'full-width',
+      width: videoWidth,
+      height: useCustomHeight ? videoHeight : undefined,
+      poster: poster,
+      controls: playback,
+      loop: loop,
+      muted: muted,
+      autoPlay: autoPlay,
+      preload: preload,
+      playsInline: playsinline
+    }, /*#__PURE__*/React.createElement("source", {
+      src: videoURL
+    }), 'Your browser does not support HTML5 video.') || !videoSourceType && /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: videoWidth,
+        height: useCustomHeight ? videoHeight : undefined
+      }
+    })), !!openInLightbox && /*#__PURE__*/React.createElement("div", {
+      className: videoWrapperClass,
+      style: {
+        backgroundColor: overlayColor,
+        width: videoWidth
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "advgb-video-poster",
+      style: {
+        backgroundImage: "url(".concat(poster, ")")
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      className: "advgb-button-wrapper",
+      style: {
+        height: videoHeight
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "advgb-play-button",
+      style: {
+        color: playButtonColor
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      xmlns: "http://www.w3.org/2000/svg",
+      width: playButtonSize,
+      height: playButtonSize,
+      viewBox: "0 0 24 24"
+    }, PLAY_BUTTON_STYLE[playButtonIcon])))));
+  }
   registerBlockType('advgb/video', {
     apiVersion: 3,
     title: __('Video - PublishPress', 'advanced-gutenberg'),
@@ -11760,96 +11854,33 @@ function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf 
       anchor: true
     },
     edit: AdvVideo,
-    save: function save(_ref4) {
-      var attributes = _ref4.attributes;
-      var videoURL = attributes.videoURL,
-        videoSourceType = attributes.videoSourceType,
-        videoTitle = attributes.videoTitle,
-        videoFullWidth = attributes.videoFullWidth,
-        videoWidth = attributes.videoWidth,
-        useCustomHeight = attributes.useCustomHeight,
-        videoHeight = attributes.videoHeight,
-        playButtonIcon = attributes.playButtonIcon,
-        playButtonSize = attributes.playButtonSize,
-        playButtonColor = attributes.playButtonColor,
-        overlayColor = attributes.overlayColor,
-        poster = attributes.poster,
-        openInLightbox = attributes.openInLightbox,
-        autoPlay = attributes.autoPlay,
-        loop = attributes.loop,
-        muted = attributes.muted,
-        playback = attributes.playback,
-        playsinline = attributes.playsinline,
-        preload = attributes.preload;
-      var blockClassName = ['advgb-video-block', !!videoFullWidth && 'full-width', !!openInLightbox && !!videoURL && 'advgb-video-lightbox'].filter(Boolean).join(' ');
-      var videoWrapperClass = ['advgb-video-wrapper', !!videoFullWidth && 'full-width', !openInLightbox && 'no-lightbox'].filter(Boolean).join(' ');
-      var videoAttributes = [];
-      if (loop) videoAttributes.push('loop');
-      if (muted) videoAttributes.push('muted');
-      if (autoPlay) videoAttributes.push('autoplay');
-      if (playback) videoAttributes.push('controls');
-      if (playsinline) videoAttributes.push('playsinline');
-      return /*#__PURE__*/React.createElement("div", {
-        className: blockClassName,
-        "data-video": videoURL,
-        "data-source": videoSourceType,
-        "data-video-attr": videoAttributes.join(','),
-        "data-video-preload": preload
-      }, !openInLightbox && /*#__PURE__*/React.createElement("div", {
-        className: videoWrapperClass
-      }, (videoSourceType === 'youtube' || videoSourceType === 'vimeo') && /*#__PURE__*/React.createElement("iframe", {
-        src: videoURL,
-        width: videoWidth,
-        height: useCustomHeight ? videoHeight : undefined,
-        frameBorder: "0",
-        allowFullScreen: true
-      }) || videoSourceType === 'local' && /*#__PURE__*/React.createElement("video", {
-        className: videoFullWidth && 'full-width',
-        width: videoWidth,
-        height: useCustomHeight ? videoHeight : undefined,
-        poster: poster,
-        controls: playback,
-        loop: loop,
-        muted: muted,
-        autoPlay: autoPlay,
-        preload: preload,
-        playsInline: playsinline
-      }, /*#__PURE__*/React.createElement("source", {
-        src: videoURL
-      }), 'Your browser does not support HTML5 video.') || !videoSourceType && /*#__PURE__*/React.createElement("div", {
-        style: {
-          width: videoWidth,
-          height: useCustomHeight ? videoHeight : undefined
-        }
-      })), !!openInLightbox && /*#__PURE__*/React.createElement("div", {
-        className: videoWrapperClass,
-        style: {
-          backgroundColor: overlayColor,
-          width: videoWidth
-        }
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "advgb-video-poster",
-        style: {
-          backgroundImage: "url(".concat(poster, ")")
-        }
-      }), /*#__PURE__*/React.createElement("div", {
-        className: "advgb-button-wrapper",
-        style: {
-          height: videoHeight
-        }
-      }, /*#__PURE__*/React.createElement("div", {
-        className: "advgb-play-button",
-        style: {
-          color: playButtonColor
-        }
-      }, /*#__PURE__*/React.createElement("svg", {
-        xmlns: "http://www.w3.org/2000/svg",
-        width: playButtonSize,
-        height: playButtonSize,
-        viewBox: "0 0 24 24"
-      }, PLAY_BUTTON_STYLE[playButtonIcon])))));
+    save: function save(props) {
+      return saveVideo(props);
     },
-    deprecated: [{
+    deprecated: [
+    // Version 3.7.9 saved playback data on the API v3 wrapper.
+    // The shared compatibility filter only wraps the current save.
+    {
+      apiVersion: 3,
+      attributes: blockAttrs,
+      supports: {
+        anchor: true
+      },
+      save: function save(props) {
+        var element = saveVideo(props, true);
+        var className = ['wp-block-advgb-video', element.props.className, props.attributes.className].filter(Boolean).join(' ');
+        return wpElement.cloneElement(element, {
+          className: className
+        });
+      }
+    },
+    // Older API v1 saves predate the wrapper classes.
+    {
+      attributes: blockAttrs,
+      save: function save(props) {
+        return saveVideo(props, true);
+      }
+    }, {
       attributes: blockAttrs,
       save: function save(_ref5) {
         var attributes = _ref5.attributes;
@@ -32891,3 +32922,4 @@ module.exports = StyleToObject;
 /******/ 	
 /******/ })()
 ;
+//# sourceMappingURL=blocks.js.map

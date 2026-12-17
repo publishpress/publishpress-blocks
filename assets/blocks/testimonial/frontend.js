@@ -10,7 +10,9 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    $(".advgb-testimonial.slider-view:not(.slick-initialized)").each(function () {
+    var $sliders = $(".advgb-testimonial.slider-view:not(.slick-initialized)");
+    $sliders.removeAttr('data-slick').removeData('slick');
+    $sliders.each(function () {
         var wrapper = $(this).closest('.advgb-testimonial-wrapper');
         if(wrapper.length === 0) {
             var $legacy = jQuery(`.advgb-testimonial.slider-view:not(.slick-initialized)`);

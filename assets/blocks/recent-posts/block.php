@@ -477,7 +477,7 @@ function advgbRenderBlockRecentPosts($attributes)
         $blockClass .= ' advgb-no-datetime-separator';
     }
 
-    $blockHtml = sprintf('<div class="advgb-recent-posts-block %2$s"><div class="advgb-recent-posts">%1$s</div></div>', $postHtml, esc_attr($blockClass));
+    $blockHtml = sprintf('<div advgb-media="posts" class="advgb-recent-posts-block %2$s"><div class="advgb-recent-posts">%1$s</div></div>', $postHtml, esc_attr($blockClass));
     return $blockHtml;
 }
 

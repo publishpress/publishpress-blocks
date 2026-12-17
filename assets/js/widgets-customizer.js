@@ -2,13 +2,15 @@ jQuery(document).ready(function ($) {
     document.addEventListener("DOMSubtreeModified", function(){
 
         setTimeout(function(){
-            // Advanced Image
-            $(".widget_block .advgb-images-slider-block .advgb-images-slider:not(.slick-initialized)").slick({
+            // Images Slider
+            var $images = $(".widget_block [advgb-media=images].advgb-images-slider-block > .advgb-images-slider:not(.slick-initialized)");
+            $images.removeAttr('data-slick').removeData('slick');
+            $images.slick({
                 dots: true,
                 adaptiveHeight: true,
             });
 
-            $('.widget_block .advgb-lightbox').colorbox({
+            $('.widget_block [advgb-media=image].advgb-image-block.advgb-lightbox').colorbox({
                 title: function () {
                     return $(this).find('.advgb-image-title').text();
                 },
@@ -17,12 +19,14 @@ jQuery(document).ready(function ($) {
                 fixed: true,
                 className: 'advgb_lightbox',
                 href: function () {
-                    return $(this).data('image');
+                    var $image = $(this).find('img.advgb-image').first();
+                    return $(this).data('image') || $image.data('image') || $image.attr('src');
                 }
             });
 
             // Recent Posts
-            $(".widget_block .advgb-recent-posts-block.slider-view").find(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+            $(".widget_block [advgb-media=posts].advgb-recent-posts-block.slider-view").children(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+                $(this).removeAttr('data-slick').removeData('slick');
                 $(this).slick({
                     dots: true,
                     adaptiveHeight: true,
@@ -42,14 +46,16 @@ jQuery(document).ready(function ($) {
               $(this).find("div.woocommerce, ul.products").removeClass("columns-1 columns-2 columns-3 columns-4");
             });
 
-            $(".widget_block .advgb-woo-products.slider-view .products:not(.slick-initialized)").slick({
+            var $products = $(".widget_block .advgb-woo-products.slider-view .products:not(.slick-initialized)");
+            $products.removeAttr('data-slick').removeData('slick');
+            $products.slick({
                 dots: true,
                 adaptiveHeight: true,
             });
 
             // Images Slider
             var galGroup = 1;
-            $('.widget_block .advgb-images-slider-lightbox').each(function () {
+            $('.widget_block [advgb-media=images].advgb-images-slider-lightbox').each(function () {
                 $(this).find('.advgb-image-slider-item').colorbox({
                     title: function () {
                         return $(this).find('.advgb-image-slider-title').text();
@@ -68,9 +74,10 @@ jQuery(document).ready(function ($) {
 
             // Testimonial
             $(".widget_block .advgb-testimonial.slider-view:not(.slick-initialized)").each(function () {
+                $(this).removeAttr('data-slick').removeData('slick');
                 var wrapper = $(this).closest('.advgb-testimonial-wrapper');
                 if(wrapper.length === 0) {
-                    jQuery(`.advgb-testimonial.slider-view:not(.slick-initialized)`).slick({
+                    $(this).slick({
                         infinite: true,
                         centerMode: true,
                         centerPadding: '40px',

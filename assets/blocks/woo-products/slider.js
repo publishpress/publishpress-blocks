@@ -6,6 +6,7 @@ jQuery(document).ready(function ($) {
       $(this).find("div.woocommerce, ul.products").removeClass("columns-1 columns-2 columns-3 columns-4");
     });
     var $sliders = $(".advgb-woo-products.slider-view .products:not(.slick-initialized)");
+    $sliders.removeAttr('data-slick').removeData('slick');
     $sliders.slick({
         dots: true,
         adaptiveHeight: true,

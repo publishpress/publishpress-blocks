@@ -7,7 +7,7 @@ jQuery(document).ready(function ( $ ) {
     }
 
     // Give each overlay link a meaningful name, or hide it when it does nothing.
-    $(".advgb-images-slider-block").each(function () {
+    $("div[advgb-media=images].advgb-images-slider-block").each(function () {
         var $block = $(this);
         var isLightbox = $block.hasClass('advgb-images-slider-lightbox');
 
@@ -49,13 +49,14 @@ jQuery(document).ready(function ( $ ) {
         $scope.find('a.advgb-image-slider-overlay--inert').attr({ tabindex: '-1', 'aria-hidden': 'true' });
     }
 
-    var $sliders = $(".advgb-images-slider-block .advgb-images-slider:not(.slick-initialized)");
+    var $sliders = $("div[advgb-media=images].advgb-images-slider-block > .advgb-images-slider:not(.slick-initialized)");
+    $sliders.removeAttr('data-slick').removeData('slick');
     $sliders.slick({
         dots: true,
         adaptiveHeight: true,
     });
 
-    hideInertOverlays($(".advgb-images-slider-block"));
+    hideInertOverlays($("div[advgb-media=images].advgb-images-slider-block"));
 
     if (a11y) {
         $sliders.each(function () {

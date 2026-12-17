@@ -1,7 +1,7 @@
 jQuery(document).ready(function ( $ ) {
     var a11y = window.advgbA11y || null;
     var l10n = (a11y && a11y.l10n) || {};
-    var $triggers = $('.advgb-lightbox');
+    var $triggers = $('div[advgb-media=image].advgb-image-block.advgb-lightbox');
 
     var settings = {
         title: function () {
