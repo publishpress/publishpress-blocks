@@ -10,19 +10,21 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    $(".advgb-testimonial.slider-view:not(.slick-initialized)").each(function () {
-        var wrapper = $(this).closest('.advgb-testimonial-wrapper');
-        if(wrapper.length === 0) {
-            var $legacy = jQuery(`.advgb-testimonial.slider-view:not(.slick-initialized)`);
-            $legacy.slick({
+    var $sliders = $(
+        'div[advgb-media=testimonial].advgb-testimonial.slider-view,' +
+        'div[advgb-media=testimonial].advgb-testimonial-wrapper > .advgb-testimonial.slider-view'
+    ).not('.slick-initialized');
+    $sliders.removeAttr('data-slick').removeData('slick');
+    $sliders.each(function () {
+        var wrapper = $(this).parent('[advgb-media=testimonial].advgb-testimonial-wrapper');
+        if (wrapper.length === 0) {
+            $(this).slick({
                 infinite: true,
                 centerMode: true,
                 centerPadding: '40px',
                 slidesToShow: 3,
             });
-            $legacy.each(function () {
-                enhance($(this));
-            });
+            enhance($(this));
         } else {
             var col = parseInt( wrapper.data( 'col' ) ),
                 scrollItems = parseInt( wrapper.data( 'scroll' ) ),
@@ -69,5 +71,5 @@ jQuery(document).ready(function ($) {
 
             enhance( $( this ) );
         }
-    })
+    });
 });

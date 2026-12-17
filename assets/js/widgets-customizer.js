@@ -1,112 +1,137 @@
 jQuery(document).ready(function ($) {
-    document.addEventListener("DOMSubtreeModified", function(){
+    var refreshTimer;
 
-        setTimeout(function(){
-            // Advanced Image
-            $(".widget_block .advgb-images-slider-block .advgb-images-slider:not(.slick-initialized)").slick({
+    function refreshWidgets() {
+        // Images Slider
+        var $images = $(".widget_block [advgb-media=images].advgb-images-slider-block > .advgb-images-slider:not(.slick-initialized)");
+        $images.removeAttr('data-slick').removeData('slick');
+        $images.each(function () {
+            var $slider = $(this);
+            var rtl = $slider.parent().attr('advgb-rtl') === 'true' || $slider.attr('dir') === 'rtl';
+            $slider.attr('dir', rtl ? 'rtl' : 'ltr');
+            $slider.slick({
+                dots: true,
+                adaptiveHeight: true,
+                rtl: rtl
+            });
+        });
+
+        var $imagesToOpen = $('.widget_block [advgb-media=image].advgb-image-block.advgb-lightbox');
+        window.advgbImageLightbox.bind($imagesToOpen, {
+            title: function () {
+                return $(this).find('.advgb-image-title').text();
+            },
+            maxWidth: '90%',
+            maxHeight: '85%',
+            fixed: true,
+            className: 'advgb_lightbox',
+            photo: true,
+            href: window.advgbImageLightbox.imageHref
+        });
+
+        // Recent Posts
+        $(".widget_block [advgb-media=posts].advgb-recent-posts-block.slider-view").children(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+            $(this).removeAttr('data-slick').removeData('slick');
+            $(this).slick({
                 dots: true,
                 adaptiveHeight: true,
             });
+            $(this).slick("slickSetOption", "autoplay", $(this).parent().hasClass("slider-autoplay"), true);
+        });
 
-            $('.widget_block .advgb-lightbox').colorbox({
+        $(".widget_block .masonry-view .advgb-recent-posts").each(function() {
+            $(this).isotope({
+                itemSelector: ".advgb-recent-post",
+                percentPosition: true
+            });
+        });
+
+        // Woo Products
+        var $blocks = $('.widget_block div[advgb-media=products].advgb-woo-products.slider-view');
+        var $products = $blocks.find('.products:not(.slick-initialized)');
+        $products.on('init', function () {
+            $(this).closest('[advgb-media=products]').find('div.woocommerce, ul.products')
+                .removeClass('columns-1 columns-2 columns-3 columns-4');
+        });
+        $products.removeAttr('data-slick').removeData('slick');
+        $products.slick({
+            dots: true,
+            adaptiveHeight: true,
+        });
+
+        // Images Slider
+        var galGroup = 1;
+        $('.widget_block [advgb-media=images].advgb-images-slider-lightbox').each(function () {
+            window.advgbImageLightbox.bind($(this).find('.advgb-image-slider-item'), {
                 title: function () {
-                    return $(this).find('.advgb-image-title').text();
+                    return $(this).find('.advgb-image-slider-title').text();
                 },
                 maxWidth: '90%',
                 maxHeight: '85%',
                 fixed: true,
                 className: 'advgb_lightbox',
-                href: function () {
-                    return $(this).data('image');
-                }
+                rel: 'gallery-' + galGroup,
+                photo: true,
+                href: window.advgbImageLightbox.slideHref
             });
+            galGroup++;
+        });
 
-            // Recent Posts
-            $(".widget_block .advgb-recent-posts-block.slider-view").find(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+        // Testimonial
+        var $testimonials = $(
+            '.widget_block div[advgb-media=testimonial].advgb-testimonial.slider-view,' +
+            '.widget_block div[advgb-media=testimonial].advgb-testimonial-wrapper > .advgb-testimonial.slider-view'
+        );
+        $testimonials.not('.slick-initialized').each(function () {
+            $(this).removeAttr('data-slick').removeData('slick');
+            var wrapper = $(this).parent('[advgb-media=testimonial].advgb-testimonial-wrapper');
+            if(wrapper.length === 0) {
                 $(this).slick({
-                    dots: true,
-                    adaptiveHeight: true,
+                    infinite: true,
+                    centerMode: true,
+                    centerPadding: '40px',
+                    slidesToShow: 3,
                 });
-                $(this).slick("slickSetOption", "autoplay", $(this).parent().hasClass("slider-autoplay"), true);
-            });
-
-            $(".widget_block .masonry-view .advgb-recent-posts").each(function() {
-                $(this).isotope({
-                    itemSelector: ".advgb-recent-post",
-                    percentPosition: true
-                });
-            });
-
-            // Woo Products
-            $(".widget_block .advgb-woo-products.slider-view").on("init", function(event){
-              $(this).find("div.woocommerce, ul.products").removeClass("columns-1 columns-2 columns-3 columns-4");
-            });
-
-            $(".widget_block .advgb-woo-products.slider-view .products:not(.slick-initialized)").slick({
-                dots: true,
-                adaptiveHeight: true,
-            });
-
-            // Images Slider
-            var galGroup = 1;
-            $('.widget_block .advgb-images-slider-lightbox').each(function () {
-                $(this).find('.advgb-image-slider-item').colorbox({
-                    title: function () {
-                        return $(this).find('.advgb-image-slider-title').text();
-                    },
-                    maxWidth: '90%',
-                    maxHeight: '85%',
-                    fixed: true,
-                    className: 'advgb_lightbox',
-                    rel: 'gallery-' + galGroup,
-                    href: function () {
-                        return $(this).find('img').attr('src');
-                    }
-                });
-                galGroup++;
-            });
-
-            // Testimonial
-            $(".widget_block .advgb-testimonial.slider-view:not(.slick-initialized)").each(function () {
-                var wrapper = $(this).closest('.advgb-testimonial-wrapper');
-                if(wrapper.length === 0) {
-                    jQuery(`.advgb-testimonial.slider-view:not(.slick-initialized)`).slick({
-                        infinite: true,
-                        centerMode: true,
-                        centerPadding: '40px',
-                        slidesToShow: 3,
-                    });
-                } else {
-                    var col = parseInt( wrapper.data( 'col' ) ),
-                        scrollItems = parseInt( wrapper.data( 'scroll' ) ),
-                        centerMode = wrapper.data( 'center' ),
-                        pauseOnHover = wrapper.data( 'pause' ),
-                        autoPlay = wrapper.data( 'autoplay' ),
-                        autoPlaySpeed = parseInt( wrapper.data( 'apspeed' ) ),
-                        loop = wrapper.data( 'loop' ),
-                        speed = parseInt( wrapper.data( 'speed' ) ),
-                        dotsShown = wrapper.data( 'dots' ),
-                        arrowsShown = wrapper.data( 'arrows' );
-                    if (!arrowsShown) {
-                        wrapper.find( '.advgb-slider-arrow' ).hide();
-                    }
-
-                    $( this ).slick( {
-                        infinite: loop,
-                        slidesToShow: col,
-                        slidesToScroll: Math.min( scrollItems, col ),
-                        centerMode: centerMode,
-                        pauseOnHover: pauseOnHover,
-                        autoplay: autoPlay,
-                        autoplaySpeed: autoPlaySpeed,
-                        dots: dotsShown,
-                        arrows: arrowsShown,
-                        speed: speed,
-                        prevArrow: wrapper.find( '.advgb-slider-prev' ),
-                        nextArrow: wrapper.find( '.advgb-slider-next' )
-                    } )
+            } else {
+                var col = parseInt( wrapper.data( 'col' ) ),
+                    scrollItems = parseInt( wrapper.data( 'scroll' ) ),
+                    centerMode = wrapper.data( 'center' ),
+                    pauseOnHover = wrapper.data( 'pause' ),
+                    autoPlay = wrapper.data( 'autoplay' ),
+                    autoPlaySpeed = parseInt( wrapper.data( 'apspeed' ) ),
+                    loop = wrapper.data( 'loop' ),
+                    speed = parseInt( wrapper.data( 'speed' ) ),
+                    dotsShown = wrapper.data( 'dots' ),
+                    arrowsShown = wrapper.data( 'arrows' );
+                if (!arrowsShown) {
+                    wrapper.find( '.advgb-slider-arrow' ).hide();
                 }
-            });
-        }, 1000);
-    });
+
+                $( this ).slick( {
+                    infinite: loop,
+                    slidesToShow: col,
+                    slidesToScroll: Math.min( scrollItems, col ),
+                    centerMode: centerMode,
+                    pauseOnHover: pauseOnHover,
+                    autoplay: autoPlay,
+                    autoplaySpeed: autoPlaySpeed,
+                    dots: dotsShown,
+                    arrows: arrowsShown,
+                    speed: speed,
+                    prevArrow: wrapper.find( '.advgb-slider-prev' ),
+                    nextArrow: wrapper.find( '.advgb-slider-next' )
+                } );
+            }
+        });
+    }
+
+    // Selective refresh replaces widget markup after the page is ready.
+    if (window.wp && wp.customize && wp.customize.selectiveRefresh) {
+        wp.customize.selectiveRefresh.bind('partial-content-rendered', refreshWidgets);
+    } else {
+        document.addEventListener('DOMSubtreeModified', function () {
+            clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(refreshWidgets, 1000);
+        });
+    }
 });

@@ -2,10 +2,13 @@ jQuery(document).ready(function ($) {
     var a11y = window.advgbA11y || null;
     var l10n = (a11y && a11y.l10n) || {};
 
-    $(".advgb-woo-products.slider-view").on("init", function(event){
-      $(this).find("div.woocommerce, ul.products").removeClass("columns-1 columns-2 columns-3 columns-4");
+    var $blocks = $('div[advgb-media=products].advgb-woo-products.slider-view');
+    var $sliders = $blocks.find('.products:not(.slick-initialized)');
+    $sliders.on('init', function () {
+        $(this).closest('[advgb-media=products]').find('div.woocommerce, ul.products')
+            .removeClass('columns-1 columns-2 columns-3 columns-4');
     });
-    var $sliders = $(".advgb-woo-products.slider-view .products:not(.slick-initialized)");
+    $sliders.removeAttr('data-slick').removeData('slick');
     $sliders.slick({
         dots: true,
         adaptiveHeight: true,

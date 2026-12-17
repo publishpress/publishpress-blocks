@@ -1,7 +1,26 @@
 jQuery(document).ready(function ( $ ) {
     var a11y = window.advgbA11y || null;
     var l10n = (a11y && a11y.l10n) || {};
-    var $triggers = $('.advgb-video-lightbox');
+    var playback = new WeakMap();
+    var $triggers = $('div[advgb-media=video].advgb-video-block.advgb-video-lightbox').filter(function () {
+        try {
+            var options = JSON.parse(this.getAttribute('advgb-playback'));
+            if (!options || typeof options.url !== 'string' || !options.url.trim()) {
+                return false;
+            }
+
+            var url = new URL(options.url, document.baseURI);
+            if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+                return false;
+            }
+
+            options.url = url.href;
+            playback.set(this, options);
+            return true;
+        } catch (error) {
+            return false;
+        }
+    });
 
     function videoTitle($el) {
         // data-advgb-video-title is added at render time by the render_block filter.
@@ -22,27 +41,37 @@ jQuery(document).ready(function ( $ ) {
         innerWidth: '80%',
         innerHeight: '80%',
         iframe: function () {
-            return $(this).data('source') !== 'local';
+            return playback.get(this).source !== 'local';
         },
         href: function () {
-            if ($(this).data('source') === 'local')
-                return false;
-
-            return $(this).data('video');
+            var options = playback.get(this);
+            return options.source === 'local' ? false : options.url;
         },
         html: function () {
-            if ($(this).data('source') !== 'local')
+            var options = playback.get(this);
+            if (options.source !== 'local') {
                 return false;
-
-            let videoAttributesStr = String($(this).data('video-attr') || '');
-            let videoPreload = $(this).data('video-preload');
-            let attrs = videoAttributesStr.split(',').filter(Boolean);
-            // Autoplaying sound must be stoppable: force controls when autoplay is not muted.
-            if (attrs.indexOf('autoplay') !== -1 && attrs.indexOf('muted') === -1 && attrs.indexOf('controls') === -1) {
-                attrs.push('controls');
             }
-            let videoAttributes = attrs.join(' ');
-            return '<video src="'+ $(this).data('video') +'" '+videoAttributes+' preload="'+videoPreload+'" style="height: 99%; width: 100%; display: block; margin: auto"></video>';
+
+            var video = document.createElement('video');
+            video.preload = ['none', 'metadata', 'auto'].includes(options.preload)
+                ? options.preload
+                : 'metadata';
+
+            ['autoplay', 'muted', 'loop', 'controls', 'playsinline'].forEach(function (name) {
+                if (options[name] === true) {
+                    video.setAttribute(name, '');
+                }
+            });
+            video.muted = options.muted === true;
+            // Autoplaying sound must be stoppable.
+            if (video.autoplay && !video.muted) {
+                video.controls = true;
+            }
+
+            video.style.cssText = 'height: 99%; width: 100%; display: block; margin: auto';
+            video.src = options.url;
+            return video;
         },
         onComplete: function () {
             var title = videoTitle($(this)) || l10n.video || 'Video';

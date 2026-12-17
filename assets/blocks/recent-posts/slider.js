@@ -2,7 +2,8 @@ jQuery(document).ready(function($){
     var a11y = window.advgbA11y || null;
     var l10n = (a11y && a11y.l10n) || {};
 
-    $(".advgb-recent-posts-block.slider-view").find(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+    $("div[advgb-media=posts].advgb-recent-posts-block.slider-view").children(".advgb-recent-posts:not(.slick-initialized)").each(function() {
+        $(this).removeAttr('data-slick').removeData('slick');
         $(this).slick({
             dots: true,
             adaptiveHeight: true,

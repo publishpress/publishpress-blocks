@@ -1,7 +1,7 @@
 jQuery(document).ready(function ( $ ) {
     var a11y = window.advgbA11y || null;
     var l10n = (a11y && a11y.l10n) || {};
-    var $triggers = $('.advgb-lightbox');
+    var $triggers = $('div[advgb-media=image].advgb-image-block.advgb-lightbox');
 
     var settings = {
         title: function () {
@@ -11,18 +11,14 @@ jQuery(document).ready(function ( $ ) {
         maxHeight: '85%',
         fixed: true,
         className: 'advgb_lightbox',
-        href: function () {
-            const $block = $(this);
-            const $img = $block.find('img.advgb-image').first();
-
-            return $block.data('image') || $img.data('image') || $img.attr('src');
-        },
+        photo: true,
+        href: window.advgbImageLightbox.imageHref,
         onComplete: function () {
             $('#cboxLoadedContent .cboxPhoto').attr('alt', $(this).find('img.advgb-image').first().attr('alt') || '');
         }
     };
 
-    $triggers.colorbox(a11y ? a11y.withColorbox(settings, 'image') : settings);
+    $triggers = window.advgbImageLightbox.bind($triggers, settings);
 
     // The trigger is a <div>: make it reachable and operable from the keyboard.
     if (a11y) {

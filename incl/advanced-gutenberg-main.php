@@ -43,8 +43,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
         protected static $original_block_editor_settings;
 
         /**
-         * Remove data-cbox-* attributes from post content saved by users without unfiltered_html.
-         * The plugin's lightboxes pass their options from code; these attributes are not used.
+         * Remove lightbox and slider options from content saved without unfiltered_html.
          *
          * @param string $content Slashed post content
          *
@@ -55,27 +54,102 @@ if (! class_exists('AdvancedGutenbergMain')) {
         {
             if (
                 ! is_string($content)
-                || stripos($content, 'data-cbox-') === false
+                || ! preg_match('/data-(?:cbox-|slick|video|source)/i', $content)
                 || current_user_can('unfiltered_html')
-                || ! class_exists('WP_HTML_Tag_Processor')
             ) {
                 return $content;
+            }
+
+            $pattern = '/^data-(?:cbox-|(?:slick|video(?:-attr|-preload)?|source)$)/i';
+            if (! class_exists('WP_HTML_Tag_Processor')) {
+                // WordPress 5.5-6.1. Keep block comments and text unchanged.
+                $parts = wp_html_split(wp_unslash($content));
+                foreach ($parts as $index => $part) {
+                    if (strpos($part, '<') !== 0 || stripos($part, 'data-') === false) {
+                        continue;
+                    }
+
+                    $attributes = wp_kses_attr_parse($part);
+                    if (! is_array($attributes)) {
+                        continue;
+                    }
+
+                    foreach ($attributes as $key => $attribute) {
+                        $name = strtok(trim($attribute), " =\t\r\n");
+                        if (preg_match($pattern, (string) $name)) {
+                            unset($attributes[$key]);
+                        }
+                    }
+                    $parts[$index] = implode('', $attributes);
+                }
+
+                return wp_slash(implode('', $parts));
             }
 
             $processor = new \WP_HTML_Tag_Processor(wp_unslash($content));
             $changed   = false;
             while ($processor->next_tag()) {
-                $names = $processor->get_attribute_names_with_prefix('data-cbox-');
-                if (empty($names)) {
-                    continue;
-                }
-                foreach ($names as $name) {
+                foreach ($processor->get_attribute_names_with_prefix('data-') as $name) {
+                    if (! preg_match($pattern, $name)) {
+                        continue;
+                    }
+
                     $processor->remove_attribute($name);
                     $changed = true;
                 }
             }
 
             return $changed ? wp_slash($processor->get_updated_html()) : $content;
+        }
+
+        /**
+         * Mark only the root element. KSES removes custom non-data attributes
+         * from author HTML. Use the block comment for video settings so that
+         * saved HTML never needs to supply lightbox options.
+         */
+        public function prepareMediaBlock($content, $block)
+        {
+            $markers = [
+                'advgb/image'         => 'image',
+                'advgb/images-slider' => 'images',
+                'advgb/video'         => 'video',
+                'advgb/testimonial'   => 'testimonial',
+                'advgb/woo-products'  => 'products',
+                'core/gallery'        => 'gallery',
+            ];
+            if (! is_string($content) || ! isset($markers[$block['blockName'] ?? ''])) {
+                return $content;
+            }
+
+            $type = $markers[$block['blockName']];
+            $pattern = $type === 'gallery' ? '/^\s*<(?:figure|ul|div)(?=[\s>])/i' : '/^\s*<div(?=[\s>])/i';
+            if (! preg_match($pattern, $content, $root)) {
+                return $content;
+            }
+
+            $attributes = ' advgb-media="' . $type . '"';
+            // Legacy sliders stored direction in data-slick. Use the block's boolean instead.
+            if ($type === 'images' && ($block['attrs']['rtl'] ?? false) === true) {
+                $attributes .= ' advgb-rtl="true"';
+            }
+
+            if ($type === 'video') {
+                $attrs = $block['attrs'] ?? [];
+                $options = [
+                    'url'         => $attrs['videoURL'] ?? '',
+                    'source'      => $attrs['videoSourceType'] ?? '',
+                    'preload'     => $attrs['preload'] ?? 'metadata',
+                    'autoplay'    => $attrs['autoPlay'] ?? false,
+                    'muted'       => $attrs['muted'] ?? false,
+                    'loop'        => $attrs['loop'] ?? false,
+                    'controls'    => $attrs['playback'] ?? true,
+                    'playsinline' => $attrs['playsinline'] ?? true,
+                ];
+                $attributes .= ' advgb-playback="' . esc_attr(wp_json_encode($options, JSON_HEX_AMP)) . '"';
+            }
+
+            // Also support WordPress versions before WP_HTML_Tag_Processor.
+            return substr_replace($content, $attributes, strlen($root[0]), 0);
         }
 
         /**
@@ -106,6 +180,8 @@ if (! class_exists('AdvancedGutenbergMain')) {
 
             // Lightbox options come from the plugin's scripts, not from attributes in post content
             add_filter('content_save_pre', array( $this, 'removeLightboxDataAttributes' ), 11);
+
+            add_filter('render_block', array( $this, 'prepareMediaBlock' ), 10, 2);
 
             add_filter('option_advgb_blocks_list', array( $this, 'removeRetiredMapFromBlockList' ));
             add_filter('render_block_advgb/map', '__return_empty_string');
@@ -2335,6 +2411,12 @@ if (! class_exists('AdvancedGutenbergMain')) {
                 'colorbox_js',
                 ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/jquery.colorbox.min.js',
                 array( 'jquery' ),
+                ADVANCED_GUTENBERG_VERSION
+            );
+            wp_register_script(
+                'advgb_image_lightbox',
+                ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/image-lightbox.js',
+                array( 'colorbox_js' ),
                 ADVANCED_GUTENBERG_VERSION
             );
             wp_register_script(
@@ -5853,7 +5935,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                     'advgb_widgets_customizer_js',
                     ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/widgets-customizer.js',
                     array(
-                        'colorbox_js',
+                        'advgb_image_lightbox',
                         'slick_js',
                         'advgb_masonry_js'
                     ),
@@ -6364,7 +6446,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                             wp_enqueue_script(
                                 'advgbImageLightbox_js',
                                 ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/blocks/advimage/lightbox.js',
-                                [ 'jquery' ],
+                                [ 'advgb_image_lightbox' ],
                                 ADVANCED_GUTENBERG_VERSION
                             );
                         } elseif ($blockAttrs['openOnClick'] == 'url') {
@@ -6458,8 +6540,8 @@ if (! class_exists('AdvancedGutenbergMain')) {
                     break;
 
                 case 'advgb/video':
-                    // Assets - When openInLightbox doesn't exist means lightbox is enabled
-                    if (! array_key_exists('openInLightbox', $blockAttrs)) {
+                    // Older saves can explicitly include the default lightbox setting.
+                    if (($blockAttrs['openInLightbox'] ?? true) === true) {
                         wp_enqueue_style('colorbox_style');
                         wp_enqueue_script('colorbox_js');
                         wp_enqueue_script(
@@ -6570,7 +6652,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                         wp_enqueue_script(
                             'advgbImageSliderLightbox_js',
                             ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/blocks/images-slider/lightbox.js',
-                            [],
+                            [ 'advgb_image_lightbox' ],
                             ADVANCED_GUTENBERG_VERSION
                         );
                     }
@@ -6759,7 +6841,7 @@ if (! class_exists('AdvancedGutenbergMain')) {
                         wp_enqueue_script(
                             'gallery_lightbox_js',
                             ADVANCED_GUTENBERG_PLUGIN_DIR_URL . 'assets/js/gallery.colorbox.init.js',
-                            [ 'jquery' ],
+                            [ 'advgb_image_lightbox' ],
                             ADVANCED_GUTENBERG_VERSION
                         );
                         wp_localize_script(

@@ -611,6 +611,107 @@
         },
     };
 
+    function saveVideo( { attributes }, includeLegacyData = false ) {
+        const {
+            videoURL,
+            videoSourceType,
+            videoTitle,
+            videoFullWidth,
+            videoWidth,
+            useCustomHeight,
+            videoHeight,
+            playButtonIcon,
+            playButtonSize,
+            playButtonColor,
+            overlayColor,
+            poster,
+            openInLightbox,
+            autoPlay,
+            loop,
+            muted,
+            playback,
+            playsinline,
+            preload
+        } = attributes;
+
+        const blockClassName = [
+            'advgb-video-block',
+            !!videoFullWidth && 'full-width',
+            !!openInLightbox && !!videoURL && 'advgb-video-lightbox',
+        ].filter( Boolean ).join( ' ' );
+
+        const videoWrapperClass = [
+            'advgb-video-wrapper',
+            !!videoFullWidth && 'full-width',
+            !openInLightbox && 'no-lightbox',
+        ].filter( Boolean ).join( ' ' );
+
+        const legacyData = {};
+        if (includeLegacyData) {
+            const flags = [];
+            if (loop) flags.push( 'loop' );
+            if (muted) flags.push( 'muted' );
+            if (autoPlay) flags.push( 'autoplay' );
+            if (playback) flags.push( 'controls' );
+            if (playsinline) flags.push( 'playsinline' );
+
+            legacyData['data-video'] = videoURL;
+            legacyData['data-source'] = videoSourceType;
+            legacyData['data-video-attr'] = flags.join(',');
+            legacyData['data-video-preload'] = preload;
+        }
+
+        return (
+            <div className={ blockClassName } { ...legacyData }>
+                {!openInLightbox && (
+                    <div className={ videoWrapperClass }>
+                        {( (videoSourceType === 'youtube' || videoSourceType === 'vimeo') &&
+                            <iframe src={videoURL}
+                                    width={videoWidth}
+                                    height={useCustomHeight ? videoHeight : undefined}
+                                    frameBorder="0"
+                                    allowFullScreen
+                            />
+                        )
+                        || (videoSourceType === 'local' &&
+                            <video className={ videoFullWidth && 'full-width' }
+                                   width={videoWidth}
+                                   height={useCustomHeight ? videoHeight : undefined}
+                                   poster={poster}
+                                   controls={playback}
+                                   loop={loop}
+                                   muted={muted}
+                                   autoPlay={autoPlay}
+                                   preload={preload}
+                                   playsInline={playsinline}
+                            >
+                                <source src={videoURL}/>
+                                { 'Your browser does not support HTML5 video.' }
+                            </video>
+                        )
+                        || !videoSourceType && <div style={ { width: videoWidth, height: useCustomHeight ? videoHeight : undefined } } />}
+                    </div>
+                ) }
+                {!!openInLightbox &&
+                <div className={ videoWrapperClass } style={ { backgroundColor: overlayColor, width: videoWidth } }>
+                    <div className="advgb-video-poster" style={ { backgroundImage: `url(${poster})` } }/>
+                    <div className="advgb-button-wrapper" style={ { height: videoHeight } }>
+                        <div className="advgb-play-button" style={ { color: playButtonColor } }>
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width={ playButtonSize }
+                                 height={ playButtonSize }
+                                 viewBox="0 0 24 24"
+                            >
+                                {PLAY_BUTTON_STYLE[playButtonIcon]}
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+        );
+    }
+
     registerBlockType( 'advgb/video', {
         apiVersion: 3,
         title: __( 'Video - PublishPress', 'advanced-gutenberg' ),
@@ -636,104 +737,34 @@
             anchor: true
         },
         edit: AdvVideo,
-        save: function ( { attributes } ) {
-            const {
-                videoURL,
-                videoSourceType,
-                videoTitle,
-                videoFullWidth,
-                videoWidth,
-                useCustomHeight,
-                videoHeight,
-                playButtonIcon,
-                playButtonSize,
-                playButtonColor,
-                overlayColor,
-                poster,
-                openInLightbox,
-                autoPlay,
-                loop,
-                muted,
-                playback,
-                playsinline,
-                preload
-            } = attributes;
-
-            const blockClassName = [
-                'advgb-video-block',
-                !!videoFullWidth && 'full-width',
-                !!openInLightbox && !!videoURL && 'advgb-video-lightbox',
-            ].filter( Boolean ).join( ' ' );
-
-            const videoWrapperClass = [
-                'advgb-video-wrapper',
-                !!videoFullWidth && 'full-width',
-                !openInLightbox && 'no-lightbox',
-            ].filter( Boolean ).join( ' ' );
-
-            let videoAttributes = [];
-            if (loop) videoAttributes.push( 'loop' );
-            if (muted) videoAttributes.push( 'muted' );
-            if (autoPlay) videoAttributes.push( 'autoplay' );
-            if (playback) videoAttributes.push( 'controls' );
-            if (playsinline) videoAttributes.push( 'playsinline' );
-
-            return (
-                <div className={ blockClassName }
-                     data-video={ videoURL }
-                     data-source={ videoSourceType }
-                     data-video-attr={videoAttributes.join(',')}
-                     data-video-preload={preload}
-                >
-                    {!openInLightbox && (
-                        <div className={ videoWrapperClass }>
-                            {( (videoSourceType === 'youtube' || videoSourceType === 'vimeo') &&
-                                <iframe src={videoURL}
-                                        width={videoWidth}
-                                        height={useCustomHeight ? videoHeight : undefined}
-                                        frameBorder="0"
-                                        allowFullScreen
-                                />
-                            )
-                            || (videoSourceType === 'local' &&
-                                <video className={ videoFullWidth && 'full-width' }
-                                       width={videoWidth}
-                                       height={useCustomHeight ? videoHeight : undefined}
-                                       poster={poster}
-                                       controls={playback}
-                                       loop={loop}
-                                       muted={muted}
-                                       autoPlay={autoPlay}
-                                       preload={preload}
-                                       playsInline={playsinline}
-                                >
-                                    <source src={videoURL}/>
-                                    { 'Your browser does not support HTML5 video.' }
-                                </video>
-                            )
-                            || !videoSourceType && <div style={ { width: videoWidth, height: useCustomHeight ? videoHeight : undefined } } />}
-                        </div>
-                    ) }
-                    {!!openInLightbox &&
-                    <div className={ videoWrapperClass } style={ { backgroundColor: overlayColor, width: videoWidth } }>
-                        <div className="advgb-video-poster" style={ { backgroundImage: `url(${poster})` } }/>
-                        <div className="advgb-button-wrapper" style={ { height: videoHeight } }>
-                            <div className="advgb-play-button" style={ { color: playButtonColor } }>
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     width={ playButtonSize }
-                                     height={ playButtonSize }
-                                     viewBox="0 0 24 24"
-                                >
-                                    {PLAY_BUTTON_STYLE[playButtonIcon]}
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                    }
-                </div>
-            );
+        save: function ( props ) {
+            return saveVideo( props );
         },
         deprecated: [
+            // Version 3.7.9 saved playback data on the API v3 wrapper.
+            // The shared compatibility filter only wraps the current save.
+            {
+                apiVersion: 3,
+                attributes: blockAttrs,
+                supports: { anchor: true },
+                save: function ( props ) {
+                    const element = saveVideo( props, true );
+                    const className = [
+                        'wp-block-advgb-video',
+                        element.props.className,
+                        props.attributes.className,
+                    ].filter( Boolean ).join( ' ' );
+
+                    return wpElement.cloneElement( element, { className } );
+                },
+            },
+            // Older API v1 saves predate the wrapper classes.
+            {
+                attributes: blockAttrs,
+                save: function ( props ) {
+                    return saveVideo( props, true );
+                },
+            },
             {
                 attributes: blockAttrs,
                 save: function ( { attributes } ) {

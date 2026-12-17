@@ -32,7 +32,32 @@ namespace {
         $input['innerContent'] = [];
         check($main->contentPreRender($input) === $input, 'Empty dynamic block changed: ' . $name);
     }
+    foreach ([
+        'advgb/testimonial' => 'testimonial',
+        'advgb/woo-products' => 'products',
+        'advgb/image' => 'image',
+        'advgb/images-slider' => 'images',
+    ] as $name => $marker) {
+        $html = '<div><div></div></div>';
+        $expected = '<div advgb-media="' . $marker . '"><div></div></div>';
+        check($main->prepareMediaBlock($html, block($name)) === $expected, 'Wrong root marker for ' . $name);
+        check($main->prepareMediaBlock($html, block('core/html')) === $html, 'Marked unrelated content');
+    }
+    $slider = block('advgb/images-slider');
+    $legacy = '<div><div class="advgb-images-slider" data-slick="{&quot;rtl&quot;:true}"></div></div>';
+    foreach ([true, false, 'true', 1, ['rtl' => true]] as $rtl) {
+        $slider['attrs']['rtl'] = $rtl;
+        $rendered = $main->prepareMediaBlock($legacy, $slider);
+        $marked = strpos($rendered, 'advgb-rtl="true"') !== false;
+        check($marked === ($rtl === true), 'Only a boolean RTL setting should mark the slider');
+    }
+
     $gallery = block('core/gallery');
+    foreach (['figure', 'ul', 'div'] as $tag) {
+        $html = '<' . $tag . ' class="wp-block-gallery"></' . $tag . '>';
+        $marked = $main->prepareMediaBlock($html, $gallery);
+        check(strpos($marked, 'advgb-media="gallery"') !== false, 'Missing gallery marker for ' . $tag);
+    }
     check($main->contentPreRender($gallery) === $gallery, 'Gallery structure changed');
     check(in_array('gallery_lightbox_js', $scripts, true), 'Gallery lightbox script lost');
     check(in_array('colorbox_style', $styles, true), 'Gallery lightbox CSS lost');

@@ -1,7 +1,6 @@
 jQuery(document).ready(function ( $ ) {
-    var a11y = window.advgbA11y || null;
     var galGroup = 1;
-    $('.advgb-images-slider-lightbox').each(function () {
+    $('div[advgb-media=images].advgb-images-slider-lightbox').each(function () {
         var settings = {
             title: function () {
                 return $(this).find('.advgb-image-slider-title').text();
@@ -11,17 +10,14 @@ jQuery(document).ready(function ( $ ) {
             fixed: true,
             className: 'advgb_lightbox',
             rel: 'gallery-' + galGroup,
-            href: function () {
-                return $(this).find('img').attr('src');
-            },
+            photo: true,
+            href: window.advgbImageLightbox.slideHref,
             onComplete: function () {
                 $('#cboxLoadedContent .cboxPhoto').attr('alt', $(this).find('img').attr('alt') || '');
             }
         };
 
-        $(this).find('.advgb-image-slider-item').colorbox(
-            a11y ? a11y.withColorbox(settings, 'image') : settings
-        );
+        window.advgbImageLightbox.bind($(this).find('.advgb-image-slider-item'), settings);
         galGroup++;
     });
 
