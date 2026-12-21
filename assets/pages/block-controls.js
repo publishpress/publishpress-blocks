@@ -2802,11 +2802,21 @@ var _require2 = __webpack_require__(/*! ../../blocks/0-adv-components/utils.jsx 
             maxSuggestions: 10,
             value: getOptionTitles(currentControlKey(advgbBlockControls, 'presets', 'selected') || [], this.getPresetOptions()),
             onChange: function onChange(value) {
-              _this0.changeControlKey('presets', 'selected', getOptionSlugs(value, _this0.getPresetOptions()));
-              if (!_this0.props.attributes.advgbBlockControls.find(function (control) {
+              var selected = getOptionSlugs(value, _this0.getPresetOptions());
+              var currentControls = _this0.props.attributes.advgbBlockControls || [];
+              if (currentControls.some(function (control) {
                 return control.control === 'presets';
               })) {
-                _this0.changeControlKey('presets', 'enabled', true);
+                _this0.changeControlKey('presets', 'selected', selected);
+              } else {
+                _this0.props.setAttributes({
+                  advgbBlockControls: [].concat(_toConsumableArray(currentControls), [{
+                    control: 'presets',
+                    enabled: true,
+                    selected: selected,
+                    logic: 'any'
+                  }])
+                });
               }
             },
             __experimentalExpandOnFocus: true

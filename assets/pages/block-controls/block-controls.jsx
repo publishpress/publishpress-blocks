@@ -2201,9 +2201,18 @@ const {
                                 this.getPresetOptions()
                             )}
                             onChange={(value) => {
-                                this.changeControlKey('presets', 'selected', getOptionSlugs(value, this.getPresetOptions()));
-                                if (!this.props.attributes.advgbBlockControls.find(control => control.control === 'presets')) {
-                                    this.changeControlKey('presets', 'enabled', true);
+                                const selected = getOptionSlugs(value, this.getPresetOptions());
+                                const currentControls = this.props.attributes.advgbBlockControls || [];
+
+                                if (currentControls.some(control => control.control === 'presets')) {
+                                    this.changeControlKey('presets', 'selected', selected);
+                                } else {
+                                    this.props.setAttributes({
+                                        advgbBlockControls: [
+                                            ...currentControls,
+                                            { control: 'presets', enabled: true, selected, logic: 'any' }
+                                        ]
+                                    });
                                 }
                             }}
                             __experimentalExpandOnFocus
