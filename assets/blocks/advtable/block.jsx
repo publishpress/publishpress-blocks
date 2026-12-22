@@ -873,6 +873,7 @@
                             >
                                 <RichText
                                     className="wp-block-table__cell-content"
+                                    identifier={`${section}.${rowIndex}.${colIndex}.content`}
                                     value={content}
                                     onChange={(value) => {
                                         if (willSetContent) clearTimeout(willSetContent);
