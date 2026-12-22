@@ -7959,6 +7959,7 @@ function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf 
               }
             }, /*#__PURE__*/React.createElement(RichText, {
               className: "wp-block-table__cell-content",
+              identifier: "".concat(section, ".").concat(rowIndex, ".").concat(colIndex, ".content"),
               value: content,
               onChange: function onChange(value) {
                 if (willSetContent) clearTimeout(willSetContent);
