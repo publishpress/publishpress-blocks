@@ -1816,15 +1816,37 @@ if (! class_exists('AdvancedGutenbergMain')) {
 
 			$this->rateLimitFormSubmission( 'contact_form' );
 
-			if ( isset( $_POST['captcha'] ) ) {
-				$recaptcha_config = get_option( 'advgb_recaptcha_config' );
-				if ( ! isset( $recaptcha_config['recaptcha_secret_key'] ) || ! isset( $recaptcha_config['recaptcha_site_key'] ) ) {
+			$recaptcha_config  = get_option( 'advgb_recaptcha_config' );
+			$recaptcha_enabled = is_array( $recaptcha_config )
+				&& ! empty( $recaptcha_config['recaptcha_enable'] )
+				&& ! empty( $recaptcha_config['recaptcha_secret_key'] )
+				&& ! empty( $recaptcha_config['recaptcha_site_key'] );
+
+			$captcha = isset( $_POST['captcha'] ) ? sanitize_text_field( wp_unslash( $_POST['captcha'] ) ) : '';
+
+			// Enforce the captcha server-side. When reCAPTCHA is enabled and
+			// configured, a missing or empty token is rejected instead of being
+			// silently skipped: previously the check only ran when the client
+			// chose to send the token, so omitting the field bypassed reCAPTCHA.
+			if ( $recaptcha_enabled && $captcha === '' ) {
+				wp_send_json( __( 'Captcha validation error', 'advanced-gutenberg' ), 400 );
+			}
+
+			if ( $captcha !== '' ) {
+				if ( empty( $recaptcha_config['recaptcha_secret_key'] ) || empty( $recaptcha_config['recaptcha_site_key'] ) ) {
 					wp_send_json( __( 'Server error. Try again later!', 'advanced-gutenberg' ), 500 );
 				}
 
-				$captcha    = $_POST['captcha'];
 				$secret_key = $recaptcha_config['recaptcha_secret_key'];
-				$verify     = wp_remote_get( "https://www.google.com/recaptcha/api/siteverify?secret={$secret_key}&response={$captcha}" );
+				$verify     = wp_remote_get(
+					add_query_arg(
+						array(
+							'secret'   => $secret_key,
+							'response' => $captcha,
+						),
+						'https://www.google.com/recaptcha/api/siteverify'
+					)
+				);
 
 				if ( ! is_array( $verify ) || ! isset( $verify['body'] ) ) {
 					wp_send_json( __( 'Cannot validate captcha', 'advanced-gutenberg' ), 400 );
@@ -1911,15 +1933,37 @@ if (! class_exists('AdvancedGutenbergMain')) {
 
 			$this->rateLimitFormSubmission( 'newsletter' );
 
-			if ( isset( $_POST['captcha'] ) ) {
-				$recaptcha_config = get_option( 'advgb_recaptcha_config' );
-				if ( ! isset( $recaptcha_config['recaptcha_secret_key'] ) || ! isset( $recaptcha_config['recaptcha_site_key'] ) ) {
+			$recaptcha_config  = get_option( 'advgb_recaptcha_config' );
+			$recaptcha_enabled = is_array( $recaptcha_config )
+				&& ! empty( $recaptcha_config['recaptcha_enable'] )
+				&& ! empty( $recaptcha_config['recaptcha_secret_key'] )
+				&& ! empty( $recaptcha_config['recaptcha_site_key'] );
+
+			$captcha = isset( $_POST['captcha'] ) ? sanitize_text_field( wp_unslash( $_POST['captcha'] ) ) : '';
+
+			// Enforce the captcha server-side. When reCAPTCHA is enabled and
+			// configured, a missing or empty token is rejected instead of being
+			// silently skipped: previously the check only ran when the client
+			// chose to send the token, so omitting the field bypassed reCAPTCHA.
+			if ( $recaptcha_enabled && $captcha === '' ) {
+				wp_send_json( __( 'Captcha validation error', 'advanced-gutenberg' ), 400 );
+			}
+
+			if ( $captcha !== '' ) {
+				if ( empty( $recaptcha_config['recaptcha_secret_key'] ) || empty( $recaptcha_config['recaptcha_site_key'] ) ) {
 					wp_send_json( __( 'Server error. Try again later!', 'advanced-gutenberg' ), 500 );
 				}
 
-				$captcha    = $_POST['captcha'];
 				$secret_key = $recaptcha_config['recaptcha_secret_key'];
-				$verify     = wp_remote_get( "https://www.google.com/recaptcha/api/siteverify?secret={$secret_key}&response={$captcha}" );
+				$verify     = wp_remote_get(
+					add_query_arg(
+						array(
+							'secret'   => $secret_key,
+							'response' => $captcha,
+						),
+						'https://www.google.com/recaptcha/api/siteverify'
+					)
+				);
 
 				if ( ! is_array( $verify ) || ! isset( $verify['body'] ) ) {
 					wp_send_json( __( 'Cannot validate captcha', 'advanced-gutenberg' ), 400 );
