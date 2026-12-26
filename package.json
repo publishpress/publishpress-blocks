@@ -23,7 +23,7 @@
     "glob-parent": "^5.1.2",
     "hasown": "^2.0.2",
     "hour-convert": "^1.0.1",
-    "html-react-parser": "^0.10.5",
+    "html-react-parser": "^6.1.14",
     "ini": "^2.0.0",
     "jquery": "^3.6.0",
     "latinize": "^0.4.1",
